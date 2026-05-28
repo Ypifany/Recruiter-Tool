@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruiter Tool | SSG Dube</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0d0d0d;
+      --surface: #1a1a1a;
+      --accent: #c9a227;
+      --accent-dim: rgba(201, 162, 39, 0.12);
+      --text: #f0ede8;
+      --text-secondary: #888;
+      --border: #2a2a2a;
+      --border-accent: rgba(201, 162, 39, 0.4);
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Source Sans 3', sans-serif; min-height: 100vh; }
+    header {
+      border-bottom: 2px solid var(--accent);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+    }
+    header .star { color: var(--accent); font-size: 20px; }
+    header h1 { font-family: 'Oswald', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    header p { font-size: 11px; color: var(--text-secondary); letter-spacing: 0.05em; margin-top: 2px; }
+    .container { max-width: 620px; margin: 0 auto; padding: 24px 16px 60px; }
+    .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 32px; }
+    .mode-btn { padding: 12px; background: transparent; border: none; color: var(--text-secondary); font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+    .mode-btn.active { background: var(--accent); color: var(--bg); font-weight: 600; }
+    .section-label { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .chip { padding: 8px 14px; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); font-family: 'Source Sans 3', sans-serif; font-size: 14px; cursor: pointer; transition: all 0.15s; border-radius: 2px; }
+    .chip:hover { border-color: var(--border-accent); color: var(--text); }
+    .chip.selected { border-color: var(--accent); background: var(--accent-dim); color: var(--text); }
+    .text-input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'Source Sans 3', sans-serif; font-size: 15px; padding: 12px; border-radius: 2px; margin-bottom: 28px; resize: vertical; min-height: 70px; }
+    .text-input:focus { outline: none; border-color: var(--border-accent); }
+    .text-input::placeholder { color: var(--text-secondary); }
+    .generate-btn { width: 100%; padding: 15px; background: var(--accent); color: var(--bg); border: none; font-family: 'Oswald', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; border-radius: 2px; transition: opacity 0.2s; margin-bottom: 32px; }
+    .generate-btn:hover { opacity: 0.88; }
+    .results { display: none; }
+    .results.visible { display: block; }
+    .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 20px; margin-bottom: 14px; }
+    .result-card-header { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .copy-btn { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); font-size: 11px; font-family: 'Source Sans 3', sans-serif; padding: 4px 10px; cursor: pointer; border-radius: 2px; transition: all 0.15s; letter-spacing: 0.05em; }
+    .copy-btn:hover, .copy-btn.copied { border-color: var(--accent); color: var(--accent); }
+    .talking-point { border-left: 2px solid var(--accent); padding: 10px 14px; margin-bottom: 10px; font-size: 15px; line-height: 1.55; color: var(--text); }
+    .talking-point:last-child { margin-bottom: 0; }
+    .poster-copy { font-family: 'Oswald', sans-serif; font-size: 17px; line-height: 1.75; white-space: pre-line; color: var(--text); }
+    .opener-text { font-size: 16px; line-height: 1.6; color: var(--text); font-style: italic; }
+    .profile-card { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 16px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s; }
+    .profile-card:hover { border-color: var(--border-accent); }
+    .profile-card.selected { border-color: var(--accent); background: var(--accent-dim); }
+    .profile-title { font-family: 'Oswald', sans-serif; font-size: 15px; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .profile-desc { font-size: 13px; color: var(--text-secondary); }
+    .reset-btn { width: 100%; padding: 12px; background: transparent; border: 1px solid var(--border); color: var(--text-secondary); font-family: 'Oswald', sans-serif; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border-radius: 2px; margin-top: 8px; transition: all 0.2s; }
+    .reset-btn:hover { border-color: var(--border-accent); color: var(--text); }
+    .not-fit { background: var(--surface); border: 1px solid #333; border-radius: 2px; padding: 14px 18px; margin-bottom: 14px; font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="star">★</span>
+  <div>
+    <h1>Recruiter Tool</h1>
+    <p>SSG Dube — NH Army Recruiting</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setMode('individual')">Individual</button>
+    <button class="mode-btn" onclick="setMode('group')">Group Visit</button>
+  </div>
+
+  <!-- INDIVIDUAL -->
+  <div id="individual-mode">
+    <p class="section-label">What are they into?</p>
+    <div class="chips" id="interest-chips"></div>
+
+    <p class="section-label">What's stopping them? (optional)</p>
+    <div class="chips" id="friction-chips"></div>
+
+    <p class="section-label">Anything else? (optional)</p>
+    <textarea class="text-input" id="custom-input" placeholder="E.g. 'wants to be an engineer' or 'parents are skeptical'"></textarea>
+
+    <button class="generate-btn" onclick="generateIndividual()">Generate Talking Points</button>
+  </div>
+
+  <!-- GROUP -->
+  <div id="group-mode" style="display:none;">
+    <p class="section-label">What type of group?</p>
+    <div id="group-profiles"></div>
+    <br>
+    <button class="generate-btn" onclick="generateGroup()">Generate For This Group</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <div class="result-card">
+      <div class="result-card-header">Opening Question <button class="copy-btn" onclick="copyEl('opener-content', this)">Copy</button></div>
+      <div id="opener-content" class="opener-text"></div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-header">Talking Points <button class="copy-btn" onclick="copyEl('points-content', this)">Copy</button></div>
+      <div id="points-content"></div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-header">Poster Copy <button class="copy-btn" onclick="copyEl('poster-content', this)">Copy</button></div>
+      <div id="poster-content" class="poster-copy"></div>
+    </div>
+    <div id="not-fit-note"></div>
+    <button class="reset-btn" onclick="reset()">Start Over</button>
+  </div>
+
+</div>
+
+<script>
+const INTERESTS = [
+  {
+    id:'music', label:'🎧 Music / Beats',
+    opener:"You make music? What kind — producing, writing, performing?",
+    points:[
+      "Beats take pattern recognition, patience, and not walking away when it's not right. The Army has been looking for exactly those people. You've already been training.",
+      "There's an Army MOS for musicians — 42R. Same audition process as any serious music program. It exists. Most recruiters never mention it.",
+      "Four years of Army pay with no rent, no loans, no subscription fees. That's four years of saving to put toward your setup, your studio, whatever you're building toward."
+    ],
+    poster:`"Beats take patience, pattern, and not quitting when it's not right yet."\n"The Army has been looking for exactly that."\n"Didn't know you were already training, did you."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'art', label:'🎨 Art / Drawing / Anime',
+    opener:"Your art — digital, traditional? What's your style?",
+    points:[
+      "Every anime you've watched is about someone who trained until they became exceptional. That's not a coincidence. The Army is not animated. Everything else is accurate.",
+      "There's an Army MOS — 25V, Combat Documentation Specialist — that's literally visual media production. Your art teacher probably doesn't know it exists. Now you do.",
+      "The Army gives you experiences worth drawing. Four years of places, people, and situations nobody back home has seen. That's not theory. That's reference material."
+    ],
+    poster:`"Every anime you've watched is about someone who trained until they became exceptional."\n"The Army is not animated."\n"Everything else is accurate."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'tech', label:'💻 Tech / Gaming / Computers',
+    opener:"What kind of tech — building things, gaming, coding, something else?",
+    points:[
+      "The Army's Signal Corps and Cyber branch are where people who think in systems go. MOS 17C is Cyber Operations Specialist. The clearance you'd get is worth more than most degrees.",
+      "Gaming builds faster pattern recognition and decision-making under pressure. The Army has programs recruiting specifically for that profile.",
+      "Technical training through the Army — networking, systems, cyber — would cost $40,000 at a trade program. You get paid while you learn it."
+    ],
+    poster:`"You're already thinking in systems."\n"The Army will pay you for that."\n"With a security clearance attached."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'outdoors', label:'🏔️ Outdoors / Physical / Sports',
+    opener:"What do you do out there — hiking, hunting, skiing, something else?",
+    points:[
+      "You hike these mountains for fun. The Army will find out exactly what you're capable of. And then show you it's more than that.",
+      "NH outdoor culture and military culture have the same core: push through, figure it out, don't quit. The Army didn't invent that — you already know it.",
+      "For the most physical track — Rangers, Special Forces, Airborne — the pipeline starts here. Most people never find out if they could do it. You could."
+    ],
+    poster:`"You hike these mountains for fun."\n"Imagine what you could do if someone actually dared you."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'noplan', label:'🤷 No Clear Plan',
+    opener:"What's your actual plan right now — what are you thinking about doing after graduation?",
+    points:[
+      "Not having a plan isn't the problem. The problem is not having an option that actually fits. The Army is a specific option with structure, income, and a clear path — worth hearing before you decide.",
+      "At 18 I had no idea who I was. At 19 I was 82nd Airborne. The clarity was immediate. Not saying that's everyone's path — but for the right person, there's no faster way to find out what you're made of.",
+      "Most people drift two or three years after high school before landing somewhere. The Army skips that. You land somewhere specific on day one."
+    ],
+    poster:`"At 18 I had no idea who I was."\n"At 19 I was 82nd Airborne."\n"There's a difference."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'money', label:'💸 Money / College Debt',
+    opener:"What's the plan for paying for college — or are you still figuring that out?",
+    points:[
+      "The Army will pay for your college. Or you can take out $60,000 in loans and figure it out yourself. I'm not saying which one is dumb.",
+      "NH has the highest average student loan debt per capita in the country. The Army is one of the few clean exits from that math.",
+      "Four years of service = GI Bill covers tuition at most NH state schools in full. You leave with skills, savings, and zero debt. Different starting point than most of your classmates."
+    ],
+    poster:`"The Army will pay for your college."\n"Or you can take out $60,000 in loans and figure it out yourself."\n"I'm not saying which one is dumb."\n"Call me."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'travel', label:'✈️ Travel / Adventure',
+    opener:"Where do you actually want to go — anywhere specific, or just anywhere but here?",
+    points:[
+      "The Army has been to 177 countries. Not as a tourist. As someone with a job and a team. That's a different kind of travel.",
+      "Most ways to travel require money you don't have yet. The Army pays you while you go.",
+      "You'll go somewhere. The question is whether you go with skills and people who have your back, or alone with a credit card."
+    ],
+    poster:`"You've been to New Hampshire."\n"The Army has been to 177 countries."\n"Just saying."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'leadership', label:'👊 Leadership / Business',
+    opener:"Have you ever managed people — sports team, work, anything like that?",
+    points:[
+      "You'll manage a team before your friends finish freshman year. That's not an exaggeration — the NCO track puts real responsibility in your hands fast.",
+      "The Army is the original leadership training program. Every major management framework traces back here.",
+      "Security clearance plus leadership experience plus technical training equals a résumé that gets read when you get out. Most people take ten years to build that combination."
+    ],
+    poster:`"You'll manage a team before your friends finish their freshman year."\n"That's not a metaphor."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'mechanics', label:'🔧 Cars / Mechanics',
+    opener:"What kind of work — engines, bodywork, something specific?",
+    points:[
+      "The Army has MOS options built around mechanical work — wheeled vehicle mechanic, motor transport, aviation mechanics. Equipment civilian shops never see.",
+      "Mechanical training through the Army is fully paid, and certifications transfer to civilian work when you're out.",
+      "Most mechanics work years to get to the complex stuff. The Army accelerates that because the equipment requires it."
+    ],
+    poster:`"You can take apart an engine."\n"The Army will pay you to do that."\n"With better equipment."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'healthcare', label:'⚕️ Healthcare / Science',
+    opener:"What pulls you toward healthcare — the patient side, the science, something else?",
+    points:[
+      "68W — Combat Medic — is one of the most respected MOS options in the Army. You learn real medicine fast because the situations require it. Civilian EMT programs don't come close.",
+      "The clinical experience transfers directly to nursing, PA school, or medical school applications. Veterans are competitive applicants because their experience is real.",
+      "Healthcare training through the Army costs you nothing and pays you while you train. The equivalent civilian program costs tens of thousands and takes longer."
+    ],
+    poster:`"The Army will teach you medicine."\n"For free."\n"And pay you while you learn it."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'restless', label:'😤 Restless / Wants Out',
+    opener:"What does 'getting out' look like for you — leaving this place, or going toward something specific?",
+    points:[
+      "Leaving is easy. Leaving with a plan, skills, and people who have your back is different. The Army gives you all three at once.",
+      "Yeah, you'll leave. That's the whole point.",
+      "Small towns are good for making you tough. The Army is good for finding out how tough. Those two things go together."
+    ],
+    poster:`"Yeah, you'll leave."\n"That's the whole point."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'fitness', label:'💪 Fitness / Working Out',
+    opener:"What's your workout routine like — what are you training for?",
+    points:[
+      "Most people pay $50 a month for a gym. The Army pays you to use theirs. Membership includes health insurance. I know.",
+      "The Army gave me my first real fitness baseline — showed me what my body could actually do when someone demanded more of it. Different experience than training alone.",
+      "For the most physically demanding tracks — Ranger, Special Forces, Airborne — the pipeline is accessible from here. Most people never find out if they qualify."
+    ],
+    poster:`"Most people pay $50 a month for a gym."\n"The Army pays you to use theirs."\n"Membership includes health insurance."\n"I know."\n\nSSG Dube | [number]`
+  }
+];
+
+const FRICTIONS = [
+  { id:'friends', label:'😟 Leaving friends / family' },
+  { id:'physical', label:'💪 Not sure physically' },
+  { id:'parents', label:'👨‍👩‍👧 Parents against it' },
+  { id:'plan', label:'📚 Already have a plan' },
+  { id:'mos', label:'❓ Not sure what they\'d do' },
+  { id:'danger', label:'⚠️ Worried about danger' }
+];
+
+const FRICTION_RESPONSES = {
+  friends: "You'll miss your people. That's real and I won't pretend it isn't. The question is whether what you're staying for is worth what you'd give up by going.",
+  physical: "The Army has a prep course for people who aren't sure they're ready physically. You don't have to walk in already there — you just have to be willing to get there.",
+  parents: "Parents being against it is almost always about fear, not facts. The facts: health insurance, paid training, education benefits, stable income, leadership experience. Most parents change their mind when they see the actual picture.",
+  plan: "If the plan is solid, stick with it. If there's any doubt — about the cost, the outcome, what you'd actually do with it — it's worth one honest conversation about what else is possible.",
+  mos: "There are over 150 Army jobs. Cyber, music, medicine, mechanics, visual media, aviation. The conversation isn't 'should I join' — it's 'what would I actually do.' That takes about 20 minutes.",
+  danger: "Statistically, more people are injured in construction than in the Army. The risk is real but manageable and specific. Worth having an honest conversation about what it actually looks like."
+};
+
+const GROUP_PROFILES = [
+  {
+    id:'nodirection', title:'No Clear Direction', desc:"Most of the room doesn't know what they're doing after graduation",
+    opener:"Quick question before I say anything else — how many of you have a plan for after graduation that you're actually confident about? Not just a plan. A plan you believe in.",
+    points:[
+      "Not knowing is not the problem. The problem is not having an option that actually fits. I'm here because the Army is a specific option — with structure, income, training, and a clear path — that most people in this room haven't looked at.",
+      "At 18 I had no idea who I was. At 19 I was 82nd Airborne. The clarity was immediate. I'm not saying that's everyone's path — but for the right person, there is no faster way to find out what you're made of.",
+      "I'm not here to sign anyone up today. I'm here to have one honest conversation with anyone who's curious. Nothing more."
+    ],
+    poster:`"At 18 I had no idea who I was."\n"At 19 I was 82nd Airborne."\n"There's a difference."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'debt', title:'College-Track but Debt-Worried', desc:"Most are planning college but nervous about cost",
+    opener:"How many of you are planning on college? And how many have actually figured out what that costs — total, over four years — and how you're paying for it?",
+    points:[
+      "NH has the highest average student loan debt per capita in the country. That's not an accident — it's expensive to live here and go to school here. Most people don't do that math until they're already in it.",
+      "The Army will pay for your college. Not help — pay for it. GI Bill covers tuition at most NH state schools in full after four years. You come out with a degree, zero debt, savings, and actual work experience.",
+      "I'm not telling anyone not to go to college. I'm saying there's more than one way to get there, and one of them doesn't start with $60,000 in loans."
+    ],
+    poster:`"The Army will pay for your college."\n"Or you can take out $60,000 in loans and figure it out yourself."\n"I'm not saying which one is dumb."\n"Call me."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'skilled', title:'Skilled / Interested in Something', desc:"Room has clear interests — athletes, gamers, makers, artists",
+    opener:"Before I say anything about the Army — who in here has something they're actually good at? Doesn't have to be school. Gaming, fixing things, drawing, music, working out. What are you into?",
+    points:[
+      "Whatever you're good at — there's almost certainly an Army MOS that connects to it. Music, visual media, cyber, mechanics, healthcare, tech. Over 150 jobs. Most people never find the one that fits because nobody shows them the full picture.",
+      "The Army doesn't ask you to give up what you're good at. It asks you to develop it in a different environment. And it pays you while you do.",
+      "Discipline is what separates people who are good at something from people who are exceptional at it. The Army is the most intensive discipline program accessible to anyone in this room right now."
+    ],
+    poster:`"You're already good at something."\n"The Army will find out what else you're capable of."\n\nSSG Dube | [number]`
+  },
+  {
+    id:'restless', title:'Restless / Small-Town / Stuck', desc:"Kids who want out but don't know where to go",
+    opener:"Honest question — how many of you feel like you already know you're not staying here?",
+    points:[
+      "Leaving is easy. Leaving with a plan, income, skills, and people who have your back is a completely different thing. The Army gives you all four at once.",
+      "This place made you tough. Small towns do that. The Army is good at finding out exactly how tough — and showing you it's more than you thought.",
+      "I grew up moving around — military family — and I joined because I wanted somewhere to land that was mine. That's what it gave me. I'm not saying it's for everyone. I'm saying it was for me."
+    ],
+    poster:`"Yeah, you'll leave."\n"That's the whole point."\n\nSSG Dube | [number]`
+  }
+];
+
+// STATE
+let mode = 'individual';
+let selectedInterests = new Set();
+let selectedFrictions = new Set();
+let selectedGroup = null;
+
+// INIT
+function init() {
+  const ic = document.getElementById('interest-chips');
+  INTERESTS.forEach(i => {
+    const c = document.createElement('button');
+    c.className = 'chip';
+    c.textContent = i.label;
+    c.onclick = () => { i._el = c; toggleChip(selectedInterests, i.id, c); };
+    i._el = c;
+    ic.appendChild(c);
+  });
+
+  const fc = document.getElementById('friction-chips');
+  FRICTIONS.forEach(f => {
+    const c = document.createElement('button');
+    c.className = 'chip';
+    c.textContent = f.label;
+    c.onclick = () => toggleChip(selectedFrictions, f.id, c);
+    fc.appendChild(c);
+  });
+
+  const gc = document.getElementById('group-profiles');
+  GROUP_PROFILES.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'profile-card';
+    card.innerHTML = `<div class="profile-title">${p.title}</div><div class="profile-desc">${p.desc}</div>`;
+    card.onclick = () => {
+      selectedGroup = p.id;
+      document.querySelectorAll('.profile-card').forEach(el => el.classList.remove('selected'));
+      card.classList.add('selected');
+    };
+    gc.appendChild(card);
+  });
+}
+
+function toggleChip(set, id, el) {
+  if (set.has(id)) { set.delete(id); el.classList.remove('selected'); }
+  else { set.add(id); el.classList.add('selected'); }
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&m==='individual')||(i===1&&m==='group')));
+  document.getElementById('individual-mode').style.display = m==='individual'?'block':'none';
+  document.getElementById('group-mode').style.display = m==='group'?'block':'none';
+  document.getElementById('results').classList.remove('visible');
+}
+
+function generateIndividual() {
+  const matched = INTERESTS.filter(i => selectedInterests.has(i.id));
+  const primary = matched.length > 0 ? matched[0] : INTERESTS.find(i => i.id === 'noplan');
+
+  document.getElementById('opener-content').textContent = primary.opener;
+
+  let pts = [...primary.points];
+  const frictionKey = [...selectedFrictions][0];
+  if (frictionKey && FRICTION_RESPONSES[frictionKey]) pts.push(FRICTION_RESPONSES[frictionKey]);
+
+  const pc = document.getElementById('points-content');
+  pc.innerHTML = '';
+  pts.slice(0,3).forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'talking-point';
+    d.textContent = p;
+    pc.appendChild(d);
+  });
+
+  document.getElementById('poster-content').textContent = primary.poster;
+  document.getElementById('not-fit-note').innerHTML = '';
+  showResults();
+}
+
+function generateGroup() {
+  const profile = GROUP_PROFILES.find(p => p.id === selectedGroup) || GROUP_PROFILES[0];
+  document.getElementById('opener-content').textContent = profile.opener;
+
+  const pc = document.getElementById('points-content');
+  pc.innerHTML = '';
+  profile.points.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'talking-point';
+    d.textContent = p;
+    pc.appendChild(d);
+  });
+
+  document.getElementById('poster-content').textContent = profile.poster;
+  document.getElementById('not-fit-note').innerHTML = '';
+  showResults();
+}
+
+function showResults() {
+  const r = document.getElementById('results');
+  r.classList.add('visible');
+  setTimeout(() => r.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+}
+
+function reset() {
+  selectedInterests.clear();
+  selectedFrictions.clear();
+  selectedGroup = null;
+  document.querySelectorAll('.chip, .profile-card').forEach(el => el.classList.remove('selected'));
+  document.getElementById('custom-input').value = '';
+  document.getElementById('results').classList.remove('visible');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function copyEl(id, btn) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
